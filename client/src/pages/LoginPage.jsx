@@ -38,7 +38,16 @@ const LoginPage = () => {
     mutation.mutate(
       { email, password },
       {
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
+          localStorage.setItem("access_token", data?.accessToken);
+          localStorage.setItem("refresh_token", data?.refreshToken);
+
+          if (data?.accessToken) {
+            const decoded = jwtDecode(data.accessToken);
+            if (decoded?.userId) {
+              await handleGetDetailUser(decoded.userId, data.accessToken);
+            }
+          }
           Swal.fire({
             icon: "success",
             title: data?.message,
@@ -50,25 +59,10 @@ const LoginPage = () => {
             showConfirmButton: true,
             allowOutsideClick: false,
           }).then(() => {
-            setEmail("");
-            setPassword("");
-
-            //console.log("location: ", location);
-            if (location?.state) {
-              navigate(location?.state);
-            } else {
-              navigate("/");
-            }
-            localStorage.setItem("access_token", data?.accessToken);
-            localStorage.setItem("refresh_token", data?.refreshToken);
-            if (data?.accessToken) {
-              const decoded = jwtDecode(data?.accessToken);
-              if (decoded?.userId) {
-                handleGetDetailUser(decoded?.userId, data?.accessToken);
-              }
-            }
+            navigate("/");
           });
         },
+
         onError: (error) => {
           Swal.fire({
             icon: "error",
@@ -82,10 +76,17 @@ const LoginPage = () => {
   };
 
   const handleGetDetailUser = async (userId, token) => {
-    const storage = localStorage.getItem("refresh_token");
-    const refreshToken = JSON.parse(storage);
+    const refreshToken = localStorage.getItem("refresh_token"); // ❌ KHÔNG parse
+
     const res = await UserService.getDetailUser(userId, token);
-    dispatch(updateUser({ ...res?.data, accessToken: token, refreshToken }));
+
+    dispatch(
+      updateUser({
+        ...res?.data,
+        accessToken: token,
+        refreshToken,
+      })
+    );
   };
 
   const getBackendErrorMessage = () =>
