@@ -18,7 +18,7 @@ const createOrderCtrl = async (req, res) => {
       email,
       isPaid,
       paidAt,
-    } = req.body; // ✅ Sửa tại đây
+    } = req.body;
 
     const promises = orderItems.map(async (order) => {
       const productData = await ProductModel.findOneAndUpdate(
@@ -32,7 +32,7 @@ const createOrderCtrl = async (req, res) => {
             selled: +order.amount,
           },
         },
-        { new: true }
+        { new: true },
       );
 
       if (!productData) {
@@ -70,7 +70,9 @@ const createOrderCtrl = async (req, res) => {
       paidAt,
     });
 
-    await sendEmailCreateOrder(email, orderItems);
+    sendEmailCreateOrder(email, orderItems).catch((err) =>
+      console.error("Send mail error:", err.message),
+    );
 
     return res.status(201).json({
       status: "OK",
@@ -177,7 +179,7 @@ const cancelOrderCtrl = async (req, res) => {
             selled: -order.amount,
           },
         },
-        { new: true }
+        { new: true },
       );
       //console.log("productData: ", productData);
 
