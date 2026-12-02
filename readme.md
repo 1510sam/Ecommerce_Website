@@ -2,6 +2,10 @@
 
 A full-stack e-commerce platform for online shopping experience
 
+## Demo
+
+🔗 **Live demo:** https://ecommerce-website-one-puce.vercel.app
+
 ## Features
 
 - Smart Shopping Cart
